@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  tms-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tms-backend
+    ports:
+      - "8081:8081" # Change if your backend runs on another port
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://tms-db:3306/tmsdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      - tms-db
+    networks:
+      - tms-network
+
+  tms-db:
+    image: mysql:8.0
+    container_name: tms-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tmsdb
+    ports:
+      - "3307:3306" # 3307 on host → 3306 inside container
+    volumes:
+      - tms-db-data:/var/lib/mysql
+    networks:
+      - tms-network
+
+networks:
+  tms-network:
+
+volumes:
+  tms-db-data:
